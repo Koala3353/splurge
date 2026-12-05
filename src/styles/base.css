@@ -213,12 +213,25 @@
   /* Paper has tooth. One fixed overlay for the whole app, generated from the
      inline feTurbulence in index.html. It is the cheapest honest way to stop
      large flat fields reading as sterile vector. */
+  /* Paper tooth, pre-rendered.
+   *
+   * This used to be a live SVG `feTurbulence` (3 octaves) filtering a
+   * full-viewport rect, fixed at the top of the stacking order. That is one of
+   * the most expensive filters there is, on a layer covering the whole screen
+   * and sitting over every scroll region, so a phone had to re-rasterise it
+   * whenever compositing changed — which is exactly when you are scrolling.
+   * Desktop hides this: it rasterises once and caches on the GPU.
+   *
+   * A 128px tile of the same grey noise looks identical at this opacity and
+   * costs one cached texture repeat. The z-index is now just above the app
+   * rather than at the integer ceiling. */
   .grain {
     position: fixed;
     inset: 0;
-    z-index: 2147483000;
-    width: 100%;
-    height: 100%;
+    z-index: 50;
+    background-image: url('/grain.png');
+    background-repeat: repeat;
+    background-size: 128px 128px;
     opacity: var(--grain-opacity);
     pointer-events: none;
   }
