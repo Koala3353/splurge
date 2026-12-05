@@ -166,6 +166,5 @@ Pushing to `main` runs the quality gates, builds, and publishes to GitHub Pages.
 ## Known gaps
 
 - Tesseract's WASM and language data load from a CDN, so the **first** scan needs a connection even though the rest of the app works offline.
-- Google Fonts is a third-party request, and the service worker cannot cache opaque cross-origin responses — offline sessions fall back to system faces.
 - There is **no sync**. The app assumes one device; moving to another means exporting and restoring a backup.
 - The app assumes **you** front the bill. There is no way to record that a friend paid for one, so debts only ever point one direction.

@@ -144,7 +144,9 @@ The top and bottom edge of a bill sheet carry a perforated cut, built with a rep
 
 ### Grain
 
-A single fixed, `pointer-events: none` overlay at ~2.5% opacity, generated from an inline SVG `feTurbulence`. Paper has tooth; this is the cheapest honest way to say so, and it is what keeps large flat fields from reading as sterile vector. One element, whole app.
+A single fixed, `pointer-events: none` overlay at ~2.5% opacity. Paper has tooth; this is what keeps large flat fields from reading as sterile vector. One element, whole app.
+
+It is a **128px raster tile, repeated** — not a live filter. It was an inline SVG `feTurbulence` until a phone showed what that costs: a full-viewport fractal-noise filter above every scrollable region has to re-rasterise whenever compositing changes, which is every scroll, and content stayed blank for a second or more behind it. Desktop hides this completely, because it rasterises the filter once and caches it on the GPU. The tile is generated deterministically into `public/grain.png` and precached by the service worker. **No live filter may cover the viewport.**
 
 ### Spacing — 4px base, eight steps
 
