@@ -4,7 +4,7 @@ import Button from '../ui/Button.jsx';
 import WhoStrip from './WhoStrip.jsx';
 import ScanProgress from './ScanProgress.jsx';
 import ScanDiagnostics from '../ScanDiagnostics.jsx';
-import { formatCurrency, PESO, initialsOf } from '../../utils/format';
+import { formatCurrency, PESO, firstNameOf } from '../../utils/format';
 
 /** Same set, order-independent — "is this line assigned like that one?". */
 const sameSet = (a = [], b = []) => a.length === b.length && a.every((id) => b.includes(id));
@@ -126,7 +126,7 @@ export default function StepItems({
                   aria-pressed={onAll}
                   onClick={() => onPersonColumn(id, !onAll)}
                 >
-                  <span aria-hidden="true" className="u-micro">{initialsOf(nameOf(id))}</span>
+                  <span aria-hidden="true" className="u-micro">{firstNameOf(nameOf(id))}</span>
                   <span className="u-sr-only">
                     {`Put ${nameOf(id)} on every line`}
                   </span>

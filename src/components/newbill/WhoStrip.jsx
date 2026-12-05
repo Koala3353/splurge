@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { initialsOf } from '../../utils/format';
+import { firstNameOf } from '../../utils/format';
 
 /**
  * Who is on one line of the bill.
@@ -133,7 +133,7 @@ export default function WhoStrip({
             onPointerDown={startPaint(personId)}
             onClick={clickPerson(personId)}
           >
-            <span aria-hidden="true">{initialsOf(nameOf(personId))}</span>
+            <span aria-hidden="true">{firstNameOf(nameOf(personId))}</span>
           </button>
         );
       })}

@@ -265,6 +265,20 @@ export function formatAgo(value, { now = Date.now() } = {}) {
   return `on ${formatShortDate(d.toISOString(), { now })}`;
 }
 
+/**
+ * "Mika", not "MS".
+ *
+ * The per-line person toggles carried initials so a four-person strip would
+ * wrap at 375px. It wrapped — and made the user decode two letters back into
+ * a friend on every line of every bill, which is thinking the app should be
+ * doing. A first name is three or four characters more and needs no decoding.
+ * The strip still wraps; it just takes two rows sometimes, which is cheap.
+ */
+export function firstNameOf(name = '') {
+  const first = name.trim().split(/\s+/)[0] || '';
+  return first || '?';
+}
+
 export function initialsOf(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';

@@ -150,15 +150,24 @@
     min-height: var(--control-min);
     align-items: center;
     justify-content: center;
-    padding-inline: var(--space-2);
+    max-width: 10rem;
+    padding-inline: var(--space-3);
+    overflow: hidden;
     border: var(--hairline) solid var(--ink-3);
     border-radius: var(--radius-press);
     background: transparent;
     color: var(--ink-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    letter-spacing: var(--track-loose);
-    text-transform: uppercase;
+    /* A name, set like a name. Mono caps with loose tracking is the right
+       voice for a two-letter code and the wrong one for "Jannah": it is wider
+       per character and reads as a label rather than a person. */
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* Not `manipulation` from the base layer: horizontal drag has to reach
+       the paint handler instead of being claimed as a pan. pan-y keeps the
+       vertical scroll and still opts out of double-tap zoom. */
+    touch-action: pan-y;
     transition:
       background-color var(--dur-state) var(--ease-out),
       border-color var(--dur-state) var(--ease-out),
@@ -182,6 +191,7 @@
   }
 
   .who__cell:active:not(:disabled) {
+    transition-duration: 0s;
     translate: 0 1px;
   }
 

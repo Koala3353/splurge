@@ -82,7 +82,12 @@
   }
 
   /* Pressed: the receipt is pressed into the table, not lifted off it. */
+  /* Press feedback is instant going in and eased coming out. Fading the
+     pressed state in over --dur-state meant the finger was already lifting
+     before the button looked pressed, which reads as a control that did not
+     notice you. */
   .btn:active:not(:disabled):not([aria-busy='true']) {
+    transition-duration: 0s;
     translate: 0 1px;
   }
 

@@ -1,5 +1,56 @@
+/* Fonts are served from this origin, not fonts.googleapis.com.
+ *
+ * The CDN version cost a render-blocking stylesheet on a third-party origin,
+ * then a SECOND origin for the files themselves — two DNS lookups and two TLS
+ * handshakes before any text could paint, which on a phone over LTE is most of
+ * why the app felt slow to open. Worse for a PWA: the service worker cannot
+ * cache opaque cross-origin responses, so that cost was paid on every cold
+ * start and the app fell back to system faces offline.
+ *
+ * Both families are VARIABLE fonts, so one file covers every weight we use —
+ * 56KB total for the pair, against 200KB if each weight were a static file.
+ * `swap` keeps text visible while they load; the metrics are close enough to
+ * the system stack that the swap does not move the layout.
+ */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-var.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-var.woff2') format('woff2-variations');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Base — the document itself. Element selectors only; no class may live here. */
 @layer base {
+  /* Taps must land instantly.
+     Removing `user-scalable=no` from the viewport (a real a11y fix — text has
+     to be zoomable) brought back double-tap-to-zoom, and with it iOS's ~300ms
+     wait before it will commit a click on anything that might be the first of
+     two taps. Every control in this app is a single tap, so we opt out of that
+     wait everywhere and keep pinch-zoom, which is the part that mattered.
+     The grey iOS flash goes too: we draw our own press state, and two
+     overlapping feedbacks read as lag. */
+  button,
+  [role='button'],
+  [role='switch'],
+  a,
+  label,
+  summary,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   *,
   *::before,
   *::after {

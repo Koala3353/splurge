@@ -30,8 +30,16 @@ function stampServiceWorker() {
     writeBundle(_options, bundle) {
       const swPath = resolve('dist/sw.js')
       if (!existsSync(swPath)) return
+      // The fonts are copied from public/ rather than emitted into the
+      // bundle, so they are not in `bundle` and have to be named. They are
+      // precached deliberately: they are now same-origin, which is the whole
+      // point of self-hosting them — a cross-origin font response is opaque
+      // and a service worker cannot cache it, so every cold start re-fetched
+      // them and offline fell back to system faces.
+      const FONTS = ['fonts/geist-var.woff2', 'fonts/geist-mono-var.woff2']
       const assets = Object.keys(bundle)
         .filter((f) => /\.(js|css)$/.test(f))
+        .concat(FONTS)
         .sort()
       const version = createHash('sha1').update(assets.join('|')).digest('hex').slice(0, 10)
       const sw = readFileSync(swPath, 'utf8')
@@ -46,7 +54,11 @@ function stampServiceWorker() {
 // Use the repo sub-path only for production builds (GitHub Pages serves the
 // app from /splurge/). In dev we serve from root so the dev server and
 // tooling don't have to deal with a redirect.
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react(), spaFallback(), stampServiceWorker()],
-  base: command === 'build' ? '/splurge/' : '/',
+  // `vite preview` serves the BUILT app, so it needs the built base. Keying
+  // only on `command === 'build'` left preview mounted at / while the HTML it
+  // served referenced /splurge/, so every asset 404'd and the page came up
+  // blank — which looks exactly like the app being broken.
+  base: command === 'build' || isPreview ? '/splurge/' : '/',
 }))
