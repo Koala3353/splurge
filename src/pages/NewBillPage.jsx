@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { isBlankLine } from '../utils/bills';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { useAppContext } from '../store/AppContext';
@@ -205,7 +206,7 @@ export default function NewBillPage() {
   // The list always carries one blank line at the end, the way a form that
   // grows does; it is not part of the bill until it says something.
   const realItems = useMemo(
-    () => items.filter((it) => it.name.trim() || it.price > 0),
+    () => items.filter((it) => !isBlankLine(it)),
     [items],
   );
 
@@ -353,9 +354,41 @@ export default function NewBillPage() {
   const setItemField = (id, field, value) => setItems((prev) => {
     const next = prev.map((it) => (it.id === id ? { ...it, [field]: value } : it));
     const last = next[next.length - 1];
-    const started = last && (last.name.trim() || last.price > 0);
+    const started = last && !isBlankLine(last);
     return last?.id === id && started ? [...next, newLine(selected)] : next;
   });
+
+  // "Add a line" means "give me somewhere to type", not "append a row".
+  //
+  // The list already keeps a blank line at the end, so appending every time
+  // turned one tap into two lines: the blank the button added, and the blank
+  // that naming the bottom one grew underneath it — leaving a stray empty row
+  // stranded in the middle of the bill. If the last line is still blank, the
+  // button now puts the cursor in it instead of making a second one.
+  //
+  // Focusing is the other half. Tapping the button used to do nothing you
+  // could see or type into; you had to find the new field and tap again.
+  const pendingFocus = useRef(null);
+
+  // useLayoutEffect, not useEffect: it runs inside the tap's own call stack, so
+  // iOS still counts the focus as user-initiated and opens the keyboard.
+  useLayoutEffect(() => {
+    const id = pendingFocus.current;
+    if (!id) return;
+    pendingFocus.current = null;
+    document.getElementById(`${id}-name`)?.focus();
+  }, [items]);
+
+  const addItem = () => {
+    const last = items[items.length - 1];
+    if (last && isBlankLine(last)) {
+      document.getElementById(`${last.id}-name`)?.focus();
+      return;
+    }
+    const line = newLine(selected);
+    pendingFocus.current = line.id;
+    setItems((prev) => [...prev, line]);
+  };
 
   const toggleItemPerson = (itemId, personId) => setItems((prev) => prev.map((it) => {
     if (it.id !== itemId) return it;
@@ -598,7 +631,7 @@ export default function NewBillPage() {
               onCancelScan={stopScan}
               onItemField={setItemField}
               onRemoveItem={(id) => setItems((prev) => prev.filter((it) => it.id !== id))}
-              onAddItem={() => setItems((prev) => [...prev, newLine(selected)])}
+              onAddItem={addItem}
               onToggle={toggleItemPerson}
               onEveryone={everyoneOnItem}
               onCopyAssignment={copyAssignment}

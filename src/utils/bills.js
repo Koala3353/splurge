@@ -30,3 +30,20 @@ export function sortBillsByDateAsc(bills = []) {
 export function sortBillsByDate(bills = []) {
   return [...bills].sort((a, b) => -byDateAsc(a, b));
 }
+
+/**
+ * A line nobody has put anything into yet.
+ *
+ * Three places ask this same question: the filter deciding what is actually on
+ * the bill, the growth that opens a fresh line when you name the bottom one,
+ * and the "Add a line" button that refuses to make a second blank. They were
+ * three separate spellings of one idea, which is how a list ends up with a row
+ * that counts as real on one screen and as padding on another.
+ *
+ * A price of 0 is blank, not free: a line costing nothing is indistinguishable
+ * from one never filled in, and treating it as real would put an empty row on
+ * every saved bill.
+ */
+export function isBlankLine(line) {
+  return !line?.name?.trim() && !(line?.price > 0);
+}

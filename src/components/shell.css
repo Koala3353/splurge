@@ -154,13 +154,29 @@
 
   /* ---- toast ------------------------------------------------------- */
   /* One vocabulary for everything that reports after the fact: an undo
-     window, a logged split, a new version waiting. It sits above the tab
-     bar, never over it. */
+     window, a logged split, a new version waiting. It sits above the bottom
+     bar, never over it — and every route has one, either the tab bar or the
+     wizard's own Back / Next bar, so the clearance is unconditional. It used
+     to drop to the plain margin whenever the tab bar was absent, which put it
+     exactly on top of the wizard's primary button: deploy a new version while
+     someone was mid-split and "Next" stopped responding. */
+  /* How much of the bottom the route's own bar takes. The tab bar and the
+     wizard's Back / Next bar are not the same height, and one constant for
+     both left the taller one with three pixels of air — close enough to touch
+     at a larger text size. Each names its own step instead. */
+  .app--tabbed {
+    --bottom-bar: var(--space-7);
+  }
+
+  .app--owns-bottom {
+    --bottom-bar: var(--space-8);
+  }
+
   .toast {
     position: fixed;
     z-index: 30;
     right: 0;
-    bottom: calc(var(--space-7) + var(--space-5) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--bottom-bar) + var(--space-5) + env(safe-area-inset-bottom, 0px));
     left: 0;
     display: flex;
     width: 100%;
@@ -175,12 +191,6 @@
     padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     font-size: var(--text-sm);
     animation: toast-rise var(--dur-state) var(--ease-out) both;
-  }
-
-  /* When nothing owns the bottom bar the toast drops to the normal margin. */
-  .app-shell--no-tabbar .toast,
-  .toast--low {
-    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   }
 
   .toast__text {

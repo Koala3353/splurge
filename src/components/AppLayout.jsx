@@ -14,9 +14,12 @@ export default function AppLayout() {
   const showNav = !OWNS_BOTTOM.includes(pathname);
 
   return (
-    // With no tab bar there is nothing to clear, so the clearance drops away
-    // and the page gets that strip of screen back.
-    <div className={`app${showNav ? ' app--tabbed' : ' app-shell--no-tabbar'}`}>
+    // Both states own the bottom strip — the tab bar on most routes, the
+    // wizard's own Back / Next bar on the rest — so anything that floats up
+    // from the bottom has to clear it either way. The class says which bar it
+    // is, not whether there is one; naming it "no tab bar" once led the update
+    // toast to drop onto the wizard's Next button and swallow the tap.
+    <div className={`app${showNav ? ' app--tabbed' : ' app--owns-bottom'}`}>
       <Outlet />
       {showNav && <Navigation />}
       <UpdatePrompt />

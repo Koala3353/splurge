@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { billTime, sortBillsByDate, sortBillsByDateAsc } from './bills.js';
+import { billTime, isBlankLine, sortBillsByDate, sortBillsByDateAsc } from './bills.js';
 
 const b = (id, date) => ({ id, date, title: id });
 
@@ -39,4 +39,24 @@ test('billTime is a finite number even for a broken date', () => {
   assert.equal(Number.isFinite(billTime({ date: 'nonsense' })), true);
   assert.equal(Number.isFinite(billTime({})), true);
   assert.equal(billTime({ date: '2026-01-10T00:00:00.000Z' }), Date.parse('2026-01-10T00:00:00.000Z'));
+});
+
+// The predicate the growing list runs on. "Add a line" appending a row the
+// list already had was what put two blanks on the bill for one tap.
+test('a line is blank until it carries a name or a price', () => {
+  assert.equal(isBlankLine({ name: '', price: 0 }), true);
+  assert.equal(isBlankLine({ name: '   ', price: 0 }), true, 'whitespace is not a name');
+  assert.equal(isBlankLine({ name: 'Sisig', price: 0 }), false, 'named but unpriced is still a real line');
+  assert.equal(isBlankLine({ name: '', price: 240 }), false, 'priced but unnamed is still a real line');
+  assert.equal(isBlankLine({ name: 'Sisig', price: 240 }), false);
+});
+
+test('a free line reads as blank, so it never lands on a saved bill', () => {
+  assert.equal(isBlankLine({ name: '', price: 0 }), true);
+  assert.equal(isBlankLine({ name: '', price: -5 }), true, 'a negative price is not a filled line');
+});
+
+test('isBlankLine survives a missing line or missing fields', () => {
+  assert.equal(isBlankLine(undefined), true);
+  assert.equal(isBlankLine({}), true);
 });
