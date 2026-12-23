@@ -9,19 +9,19 @@
  * So: wait for `document.fonts.ready`, explicitly `load()` every weight/size
  * pair the renderer draws with, and then measure to confirm the face that
  * actually landed is monospaced. If it is not, fall back to the platform's own
- * mono stack deliberately rather than letting Geist Mono fail into Helvetica.
+ * mono stack deliberately rather than letting IBM Plex Mono fail into Helvetica.
  */
 import { FONTS } from './layout.js';
 
 export const FAMILIES = {
-  ui: "'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif",
-  mono: "'Geist Mono', ui-monospace, 'SF Mono', 'Menlo', monospace",
+  ui: "'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+  mono: "'IBM Plex Mono', ui-monospace, 'SF Mono', 'Menlo', monospace",
 };
 
-/** Chosen on purpose when Geist Mono did not arrive. Still mono. */
+/** Chosen on purpose when IBM Plex Mono did not arrive. Still mono. */
 export const FALLBACK_MONO = "ui-monospace, 'SF Mono', 'Menlo', Consolas, monospace";
 
-/** `500 17px 'Geist Mono', …` — the string both the measurer and the painter use. */
+/** `500 17px 'IBM Plex Mono', …` — the string the measurer and the painter share. */
 export function fontCss(font, families = FAMILIES) {
   return `${font.weight} ${font.size}px ${families[font.family] || families.ui}`;
 }

@@ -152,6 +152,21 @@
     line-height: var(--leading-tight);
   }
 
+  /* The balance on Home, and nothing else in the product.
+     The one figure that answers the question the app exists to answer, so it
+     is the one figure set in the display serif rather than the mono: engraved
+     and high-contrast, the way an amount is set on a banknote. Tabular
+     numerals still, because it animates between values as money comes in and
+     proportional digits would make the whole figure jitter. */
+  .figure--hero {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-hero);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.012em;
+    line-height: 1.02;
+  }
+
   /* ---- the sheet prints ------------------------------------------- */
   /* The review screen reveals top-to-bottom the way a thermal printer feeds.
      Once per bill, on the review step only. */

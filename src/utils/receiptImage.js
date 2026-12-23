@@ -11,7 +11,7 @@
  * The pieces:
  *   receipt-image/model.js   what goes on the image, and the privacy rules
  *   receipt-image/layout.js  pure layout maths -> a list of draw operations
- *   receipt-image/fonts.js   getting Geist Mono onto the canvas, verifiably
+ *   receipt-image/fonts.js   getting IBM Plex Mono onto the canvas, verifiably
  *   receipt-image/paint.js   executing the list
  *
  * Adding a second entry point is one import and one prop; see ShareSheet.

@@ -9,31 +9,44 @@
  */
 @layer tokens {
   :root {
-    /* ---- primitive: carbon ink ------------------------------------- */
-    --c-carbon-900: #0e0d0b;
-    --c-carbon-800: #141310;
-    --c-carbon-700: #1d1b16;
-    --c-carbon-600: #332f28;
-    --c-carbon-500: #4a443a;
-    --c-carbon-300: #8e8778;
-    --c-carbon-200: #b5aea2;
-    --c-carbon-100: #ede8dd;
+    /* ---- primitive: carbon ink -------------------------------------
+     * Cool, not warm. The old charcoal was yellow-grey, which left amber and
+     * red reading as part of the background rather than as warnings — the
+     * exact two colours this scheme now depends on. */
+    --c-carbon-900: #080c0e;
+    --c-carbon-800: #0c1113;
+    --c-carbon-700: #10171a;
+    --c-carbon-600: #1a2325;
+    --c-carbon-500: #2e3a3d;
+    --c-carbon-300: #8e9a9a;
+    --c-carbon-200: #aeb7b7;
+    --c-carbon-100: #e8e6df;
 
     /* ---- primitive: paper ink -------------------------------------- */
-    --c-paper-050: #fcfaf5;
-    --c-paper-100: #f6f3ec;
-    --c-paper-200: #ede8dd;
-    --c-paper-300: #ddd6c9;
-    --c-paper-400: #c4bbaa;
-    --c-paper-600: #6a645c;
-    --c-paper-700: #57534e;
-    --c-paper-900: #1c1917;
+    --c-paper-050: #fbf9f3;
+    --c-paper-100: #f2eee3;
+    --c-paper-200: #e7e1d2;
+    --c-paper-300: #dfd9cb;
+    --c-paper-400: #c8c2b4;
+    --c-paper-600: #5c5f60;
+    --c-paper-700: #4a4d4e;
+    --c-paper-900: #16181a;
 
-    /* ---- primitive: the one accent, both scenes --------------------- */
-    --c-stamp-carbon: #e0695c;
-    --c-stamp-paper: #a32e25;
-    --c-ledger-carbon: #7fa98b;
-    --c-ledger-paper: #3a6349;
+    /* ---- primitive: the age ramp, both scenes -----------------------
+     * Three states and a resting value. Amber and red sit close to each
+     * other and far from everything else, so a glance down a list finds the
+     * rows that need chasing without reading a word. Paper needs its own
+     * values: the carbon amber and green both fail AA on a light ground. */
+    --c-stamp-carbon: #e0685c; /* over a fortnight */
+    --c-stamp-paper: #b03a48;
+    --c-warn-carbon: #e0a93c; /* over a week */
+    --c-warn-paper: #8a6212;
+    --c-ledger-carbon: #5fb98c; /* settled, money in */
+    /* Darker than the eye alone would pick. The SETTLED stamp ships at 85%
+       opacity, which pulls this toward the sheet under it: #266b4d measures
+       a clean 5.4:1 on its own and 4.28:1 once stamped, which is a fail the
+       mockup could not show. The contrast gate composites it properly. */
+    --c-ledger-paper: #216044;
 
     /* ---- primitive: shadow ink (warm, never neutral) ---------------- */
     --c-shade-warm: 60 48 32;
@@ -55,8 +68,9 @@
     --radius-avatar: 999px;
 
     /* ---- primitive: type ------------------------------------------- */
-    --font-ui: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', 'Menlo', monospace;
+    --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --font-ui: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Menlo', monospace;
 
     --text-micro: 0.8125rem; /* 13 — the floor. There is no 11px. */
     --text-sm: 0.9375rem; /* 15 */
@@ -65,13 +79,14 @@
     --text-lg: 1.5rem; /* 24 */
     --text-xl: 2rem; /* 32 */
     --text-display: 2.75rem; /* 44 */
+    --text-hero: 4.125rem; /* 66 — the balance on Home, and nothing else */
 
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
 
     --track-tight: -0.02em; /* --text-xl and above */
-    --track-loose: 0.08em; /* mono micro-labels: receipts print loose */
+    --track-loose: 0.14em; /* mono micro-labels: receipts print loose */
 
     --leading-tight: 1.1;
     --leading-snug: 1.35;
@@ -106,6 +121,7 @@
     --rule: var(--c-carbon-600);
     --rule-strong: var(--c-carbon-500);
     --stamp: var(--c-stamp-carbon);
+    --warn: var(--c-warn-carbon);
     --ledger: var(--c-ledger-carbon);
 
     /* Receipts rest on a surface; they do not float. Offset down, warm,
@@ -136,6 +152,7 @@
       --rule: var(--c-paper-300);
       --rule-strong: var(--c-paper-400);
       --stamp: var(--c-stamp-paper);
+      --warn: var(--c-warn-paper);
       --ledger: var(--c-ledger-paper);
 
       --shadow-sheet: 0 1px 2px rgb(var(--c-shade-warm) / 0.08),
@@ -158,6 +175,7 @@
     --rule: var(--c-paper-300);
     --rule-strong: var(--c-paper-400);
     --stamp: var(--c-stamp-paper);
+    --warn: var(--c-warn-paper);
     --ledger: var(--c-ledger-paper);
 
     --shadow-sheet: 0 1px 2px rgb(var(--c-shade-warm) / 0.08),
@@ -243,8 +261,25 @@
     --leader-color: var(--rule-strong);
     --leader-gap: var(--space-2);
     --figure-color: var(--ink);
-    --figure-owed: var(--stamp);
+    /* An amount owed is INK, not an accent.
+     *
+     * Every figure in the app used to be --stamp, which meant ₱20 and ₱20,000
+     * were the same red and the colour told you nothing you could act on. The
+     * one thing worth a colour on these screens is how long someone has had
+     * your money, so that is the only thing that gets one. Most rows now
+     * carry no colour at all, which is what makes the two that do stand out.
+     *
+     * The age tokens below are the whole scheme: under a week is unmarked,
+     * --age-warn past a week, --age-late past a fortnight, --ledger settled.
+     * Each is written next to the number of days, never instead of it. */
+    --figure-owed: var(--ink);
     --figure-settled: var(--ledger);
+
+    --age-calm: var(--ink-3); /* under a week — a date, not a warning */
+    --age-warn: var(--warn); /* over a week — worth a nudge */
+    --age-late: var(--stamp); /* over a fortnight — chase it today */
+    --age-settled: var(--ledger);
+    --age-dot: 7px;
 
     /* the stamp */
     --stamp-settled: var(--ledger);

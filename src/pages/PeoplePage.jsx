@@ -4,6 +4,7 @@ import { useAppContext } from '../store/AppContext';
 import { isSettled } from '../utils/split';
 import { formatCurrency } from '../utils/format';
 import { nudgeNote } from '../utils/nudges';
+import { oldestDebtDays, ageBand, ageLabel } from '../utils/age';
 import { useUndoableAction } from '../hooks/useUndoableAction';
 import { useSettleLanding } from '../hooks/useSettleLanding';
 import Button from '../components/ui/Button.jsx';
@@ -35,20 +36,38 @@ const tabStyle = (active) => ({
   fontWeight: active ? 'var(--weight-medium)' : 'var(--weight-regular)',
 });
 
-/** One friend's line: name, what they owe, and the stamp when it closes. */
-function FriendRow({ person, balance, reminded, onOpen }) {
+/** One friend's line: name, what they owe, how long, and the stamp. */
+function FriendRow({
+  person, balance, days, reminded, onOpen,
+}) {
   // Paying more than you owed is not a debt: a negative balance is credit
   // sitting against their next split, and it closes the row either way.
   const clear = isSettled(balance) || balance < 0;
   const ahead = balance < 0 && !isSettled(balance);
   const landing = useSettleLanding(clear, person.id);
 
-  // A settled friend has no marker to show — it is retired the moment the
-  // balance closes — so the two notes can never contend for the line.
+  // The age leads the note and wears the only colour on the row, the same
+  // band Home uses. A settled friend has no age and no marker — both are
+  // retired the moment the balance closes — so nothing contends for the line.
+  const band = clear ? null : ageBand(days);
+  const note = ahead
+    ? `Paid ${formatCurrency(-balance)} ahead`
+    : band
+      ? (
+        <>
+          <span className={`age age--${band}`}>
+            {band !== 'calm' && <span className="age__dot" aria-hidden="true" />}
+            <span className="age__text">{ageLabel(days)}</span>
+          </span>
+          {reminded ? `  · ${reminded.toLowerCase()}` : ''}
+        </>
+      )
+      : reminded || undefined;
+
   return (
     <Row
       name={person.name}
-      note={ahead ? `Paid ${formatCurrency(-balance)} ahead` : reminded || undefined}
+      note={note}
       figure={formatCurrency(balance > 0 ? balance : 0)}
       state={clear ? 'settled' : 'owed'}
       trailing={clear ? <Stamp status="settled" land={landing} /> : null}
@@ -69,6 +88,7 @@ export default function PeoplePage() {
     restoreGroup,
     meId,
     balances,
+    unpaidBillShares,
     buildGroupReminderText,
     buildShareText,
     nudges,
@@ -85,12 +105,21 @@ export default function PeoplePage() {
   const [justAdded, setJustAdded] = useState([]);
   // Which slice of people the reminder covers: { peopleIds, label } or {}.
   const [remindScope, setRemindScope] = useState(null);
+  // Pinned once per mount, so a row cannot recolour itself mid-scroll.
+  const [now] = useState(() => Date.now());
 
   const undoable = useUndoableAction();
 
   const me = meId ? people.find((p) => p.id === meId) : null;
 
-  // Everyone except you, sorted: still-owing first (by balance desc), settled last.
+  /**
+   * Everyone except you: still-owing first, oldest debt first, settled last.
+   *
+   * Ordered by age rather than by balance, which is what it used to be. Home
+   * sorts by age and its "All N who owe you" button lands here — two lists of
+   * the same people in two different orders is a list you cannot trust. Size
+   * breaks a tie, then name, so the order is total.
+   */
   const friends = useMemo(() => {
     const list = people.filter((p) => p.id !== meId);
     return list.sort((a, b) => {
@@ -99,10 +128,15 @@ export default function PeoplePage() {
       const owesA = !isSettled(balA) && balA > 0;
       const owesB = !isSettled(balB) && balB > 0;
       if (owesA !== owesB) return owesA ? -1 : 1;
-      if (owesA && owesB) return balB - balA;
+      if (owesA && owesB) {
+        const ageA = oldestDebtDays(unpaidBillShares?.[a.id] || [], now) ?? 0;
+        const ageB = oldestDebtDays(unpaidBillShares?.[b.id] || [], now) ?? 0;
+        if (ageA !== ageB) return ageB - ageA;
+        if (balA !== balB) return balB - balA;
+      }
       return a.name.localeCompare(b.name);
     });
-  }, [people, meId, balances]);
+  }, [people, meId, balances, unpaidBillShares, now]);
 
   const owes = useCallback(
     (id) => (balances[id] || 0) > 0 && !isSettled(balances[id] || 0),
@@ -292,6 +326,7 @@ export default function PeoplePage() {
                       <FriendRow
                         person={person}
                         balance={balances[person.id] || 0}
+                        days={oldestDebtDays(unpaidBillShares?.[person.id] || [], now)}
                         reminded={nudgeNote(nudges?.[person.id])}
                         onOpen={() => setDetailPersonId(person.id)}
                       />

@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#141310" />
+    <meta name="theme-color" content="#0C1113" />
     <meta name="description" content="Splurge — scan receipts, split bills, and track who owes you. A fast, offline-ready PWA." />
 
     <!-- iOS standalone web app -->
@@ -16,15 +16,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Splurge" />
 
-    <!-- Geist and Geist Mono, the same pair as koala3353.github.io/portfolio.
-         The mono face is doing real work here, not decoration: every micro-
-         label in the app is set in it, and that voice change is most of what
-         makes the reference look the way it does. Loaded with display=swap so
-         it never blocks render, and cached by the service worker after the
-         first visit; the system fallbacks behind both are metrically close
-         enough that nothing moves when it lands. -->
-    <link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/geist-mono-var.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Three faces, each with a job: Instrument Serif for the one figure
+         that matters, Instrument Sans for everything you press, IBM Plex Mono
+         for figures in a column. Only the three that paint above the fold are
+         preloaded; the serif italic (the wordmark) and the mono medium load
+         on demand. display=swap so none of them blocks render, and the
+         service worker precaches all five after the first visit. -->
+    <link rel="preload" href="/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The latin-ext pair as well, for the two faces that paint ₱ on the
+         first screen. Without them the peso sign comes from the fallback
+         face and sits wrong against the digit beside it. -->
+    <link rel="preload" href="/fonts/instrument-serif-ext.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-mono-400-ext.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>Splurge — Split Bills</title>
     <style>
@@ -37,11 +42,11 @@
          is about to render rather than always being dark. These two values
          are --paper in each theme (carbon, then paper) and are the only
          place in the project a colour is written outside the token file. */
-      html { background-color: #141310; }
+      html { background-color: #0C1113; }
       @media (prefers-color-scheme: light) {
-        html:not([data-theme='dark']) { background-color: #F6F3EC; }
+        html:not([data-theme='dark']) { background-color: #F2EEE3; }
       }
-      html[data-theme='light'] { background-color: #F6F3EC; }
+      html[data-theme='light'] { background-color: #F2EEE3; }
     </style>
     <script>
       // Runs before first paint: a saved "force light"/"force dark" choice has
@@ -56,7 +61,7 @@
           var dark = t === 'dark' || (t !== 'light' &&
             window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.querySelector('meta[name="theme-color"]')
-            .setAttribute('content', dark ? '#141310' : '#F6F3EC');
+            .setAttribute('content', dark ? '#0C1113' : '#F2EEE3');
         } catch (e) { /* private mode — fall through to the CSS default */ }
       })();
     </script>
@@ -69,12 +74,5 @@
     <div class="grain" aria-hidden="true"></div>
 
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
-    </script>
   </body>
 </html>

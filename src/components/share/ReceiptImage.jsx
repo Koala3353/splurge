@@ -44,7 +44,7 @@ const NOTES = {
   saved: 'Saved to your downloads.',
   shareFailed: 'Sharing did not work, so the image was saved to your downloads instead.',
   fallbackFont:
-    'Geist Mono did not load, so the figures are in this device’s own monospace face.',
+    'IBM Plex Mono did not load, so the figures are in this device’s own monospace face.',
 };
 
 export default function ReceiptImage({ receipt, payInfo }) {

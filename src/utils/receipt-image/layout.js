@@ -54,7 +54,7 @@ export const GEOMETRY = {
 
 /**
  * The seven steps of the type scale, as the image uses them. Mono carries
- * every figure and every machine-printed field; Geist carries the names.
+ * every figure and every machine-printed field; Instrument Sans the names.
  */
 export const FONTS = {
   title: { family: 'ui', weight: 600, size: 24, leading: 1.15 },

@@ -36,7 +36,19 @@ function stampServiceWorker() {
       // point of self-hosting them — a cross-origin font response is opaque
       // and a service worker cannot cache it, so every cold start re-fetched
       // them and offline fell back to system faces.
-      const STATIC = ['fonts/geist-var.woff2', 'fonts/geist-mono-var.woff2', 'grain.png']
+      const STATIC = [
+        'fonts/instrument-serif.woff2',
+        'fonts/instrument-serif-ext.woff2',
+        'fonts/instrument-serif-italic.woff2',
+        'fonts/instrument-serif-italic-ext.woff2',
+        'fonts/instrument-sans-var.woff2',
+        'fonts/instrument-sans-var-ext.woff2',
+        'fonts/plex-mono-400.woff2',
+        'fonts/plex-mono-400-ext.woff2',
+        'fonts/plex-mono-500.woff2',
+        'fonts/plex-mono-500-ext.woff2',
+        'grain.png',
+      ]
       const assets = Object.keys(bundle)
         .filter((f) => /\.(js|css)$/.test(f))
         .concat(STATIC)

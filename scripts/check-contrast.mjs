@@ -14,8 +14,18 @@
 // asserted it at the large-text threshold, which is the single wrong number
 // that made every one of these failures invisible.
 //
-// Everything below mirrors src/styles/tokens.css. If a value changes there
-// and not here, that is the bug this file is for.
+// Third rule, learned the hard way: this file READS src/styles/tokens.css.
+//
+// It used to hand-copy the palette, with a comment saying that a value
+// changed there and not here was the bug this file is for. It could not
+// catch that bug, because it had no way to see it: when the whole scheme was
+// recoloured, every pair below went on measuring the retired hex values and
+// the gate stayed green on a palette that no longer shipped. A gate that
+// mirrors its subject by hand is a gate that passes when it matters least.
+//
+// So the primitives and the semantic layer are parsed out of the token file
+// at run time. Add a colour there and it is measurable here; change one and
+// this gate measures the change.
 
 /* ------------------------------------------------------------------ math */
 const rgb = (hex) => {
@@ -41,38 +51,79 @@ const ratio = (a, b) => {
 };
 
 /* --------------------------------------------------------------- palette */
-// The semantic layer of src/styles/tokens.css, twice: carbon, then paper.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const TOKENS = resolve(dirname(fileURLToPath(import.meta.url)), '../src/styles/tokens.css');
+const css = readFileSync(TOKENS, 'utf8');
+
+/** Every `--name: value;` inside one block, by the text that opens it. */
+function block(opener) {
+  const at = css.indexOf(opener);
+  if (at === -1) throw new Error(`tokens.css no longer contains \`${opener}\``);
+  let depth = 0;
+  let i = css.indexOf('{', at);
+  const start = i + 1;
+  for (; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    else if (css[i] === '}' && --depth === 0) break;
+  }
+  const out = {};
+  for (const m of css.slice(start, i).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    out[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+// The first :root holds the primitives AND the carbon semantics; the forced
+// light block holds paper's. Both resolve against the same primitives.
+const ROOT = block(':root {');
+const LIGHT = block(":root[data-theme='light']");
+
+/** Follow `var(--x)` until a literal falls out. */
+function literal(value, scope) {
+  let v = value;
+  for (let i = 0; i < 10; i++) {
+    const m = /^var\(\s*(--[\w-]+)\s*\)$/.exec(v.trim());
+    if (!m) return v.trim();
+    const next = scope[m[1]] ?? ROOT[m[1]];
+    if (next === undefined) throw new Error(`tokens.css: ${m[1]} is referenced but never declared`);
+    v = next;
+  }
+  throw new Error(`tokens.css: ${value} does not resolve to a literal`);
+}
+
+const theme = (scope) => {
+  const get = (name) => {
+    const raw = scope[name] ?? ROOT[name];
+    if (raw === undefined) throw new Error(`tokens.css: ${name} is missing`);
+    const hex = literal(raw, scope);
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+      throw new Error(`tokens.css: ${name} resolves to ${hex}, which is not a six-digit hex`);
+    }
+    return hex.toUpperCase();
+  };
+  return {
+    paper: get('--paper'),
+    raised: get('--paper-raised'),
+    sunk: get('--paper-sunk'),
+    ink: get('--ink'),
+    ink2: get('--ink-2'),
+    ink3: get('--ink-3'),
+    rule: get('--rule'),
+    ruleStrong: get('--rule-strong'),
+    stamp: get('--stamp'),
+    warn: get('--warn'),
+    ledger: get('--ledger'),
+  };
+};
+
 const THEMES = {
   // Dark is the primary scene — a restaurant table at night — so it is the
   // one designed and measured first.
-  carbon: {
-    paper: '#141310',
-    raised: '#1D1B16',
-    sunk: '#0E0D0B',
-    ink: '#EDE8DD',
-    ink2: '#B5AEA2',
-    ink3: '#8E8778',
-    rule: '#332F28',
-    ruleStrong: '#4A443A',
-    stamp: '#E0695C',
-    ledger: '#7FA98B',
-  },
-  paper: {
-    paper: '#F6F3EC',
-    raised: '#FCFAF5',
-    sunk: '#EDE8DD',
-    ink: '#1C1917',
-    ink2: '#57534E',
-    // DESIGN.md pins #6F6961, which clears 4.5 on --paper but lands at 4.44
-    // on --paper-sunk — where it is the input placeholder. Darkened rather
-    // than exempted, because lowering the threshold is how the last one
-    // passed.
-    ink3: '#6A645C',
-    rule: '#DDD6C9',
-    ruleStrong: '#C4BBAA',
-    stamp: '#A32E25',
-    ledger: '#3A6349',
-  },
+  carbon: theme(ROOT),
+  paper: theme(LIGHT),
 };
 
 // The grain overlay is fixed over the entire app at --grain-opacity, so NO
@@ -115,11 +166,25 @@ const pairs = (t) => {
     [t.ink3, well, 4.5, 'input placeholder in a field'],
     [t.ink3, sheet, 4.5, 'row note under an item name'],
 
-    // --- money, the only place colour is allowed -------------------------
-    [t.stamp, page, 4.5, 'an amount owed to you, on the page'],
-    [t.stamp, sheet, 4.5, 'an amount owed to you, on a bill sheet'],
+    // --- the age ramp, the only place colour is allowed ------------------
+    // These ship on 13px text ("9 days", "16 days"), so they are body-text
+    // thresholds, not large-text ones. An amount is ink now and is measured
+    // as body text above.
+    [t.warn, page, 4.5, 'over a week — the age on the page'],
+    [t.warn, sheet, 4.5, 'over a week — the age on a bill sheet'],
+    [t.stamp, page, 4.5, 'over a fortnight — the age on the page'],
+    [t.stamp, sheet, 4.5, 'over a fortnight — the age on a bill sheet'],
     [t.ledger, page, 4.5, 'a settled amount on the page'],
     [t.ledger, sheet, 4.5, 'a settled amount on a bill sheet'],
+
+    // The Remind button's edge takes the age colour. A control's edge is
+    // what identifies it as a control, so it is held to 3:1 like every other
+    // border here — which is why it is the full value and not the 45% tint
+    // it was drawn as.
+    [t.warn, page, 3.0, 'Remind on a week-old row — its edge'],
+    [t.stamp, page, 3.0, 'Remind on a fortnight-old row — its edge'],
+    [t.ink2, page, 4.5, 'Remind on a fresh row — its label'],
+    [t.ink3, page, 3.0, 'Remind on a fresh row — its edge'],
 
     // --- Button, every variant and state that renders text ---------------
     [solidFg, solidBg, 4.5, 'Button variant=solid — label on the fill'],

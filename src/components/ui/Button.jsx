@@ -6,7 +6,7 @@
  *
  * Variants: solid (the one primary action on a screen), quiet (everything
  * else), danger (destructive). Destructive is carried by a heavier border and
- * copy that names what goes — not by colour, because --stamp marks money and
+ * copy that names what goes — not by colour, because colour marks age and
  * only money. No foreground is written here: `color: white` on a danger fill
  * is what shipped at 2.69:1 last time, and there is nowhere in this component
  * for a literal colour to live.

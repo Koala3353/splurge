@@ -48,7 +48,7 @@
     color: var(--btn-quiet-fg);
   }
 
-  /* Destructive is weight, not colour: --stamp marks money and only money,
+  /* Destructive is weight, not colour: a hue in this app marks age,
      so a delete button cannot borrow it. The seriousness is carried by a
      heavier border, a sunk fill and copy that names what goes. */
   .btn--danger {

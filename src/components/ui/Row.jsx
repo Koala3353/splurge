@@ -5,9 +5,10 @@
  *   <Row name="Ana" note="paid 2 of 3" figure="₱160.00" state="owed" />
  *   <Row name="Beni" figure="₱0.00" state="settled" onClick={open} />
  *
- * state: 'default' | 'owed' | 'settled'. Money is ink until it has a state;
- * `owed` is --stamp and `settled` is --ledger, and those are the only two
- * chromatic marks in the interface. Nothing but an amount may pass them.
+ * state: 'default' | 'owed' | 'settled'. An amount owed is now INK — colour
+ * in this app means how long someone has had your money, not that money is
+ * involved, so `owed` resolves to --figure-owed which is plain ink. Only
+ * `settled` still carries a hue. See utils/age.js for the whole scheme.
  *
  * With onClick the row renders as a <button> so it is reachable, focusable
  * and announced as the control it already behaves like.

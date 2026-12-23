@@ -103,12 +103,12 @@ Drop your own labelled receipts into the harness for a number that reflects your
 - **React 19 + Vite**, React Router with a shared `AppLayout`
 - **State:** React Context + `localStorage`, with cross-tab sync
 - **Styling:** hand-rolled CSS — layered tokens, native `<dialog>`, no framework
-- **Type:** Geist and Geist Mono
+- **Type:** Instrument Serif, Instrument Sans and IBM Plex Mono, self-hosted
 - **OCR:** Tesseract.js, lazy-loaded so it costs nothing until you scan
 - **Charts:** plain CSS, no dependency
 - **Tests:** Node's built-in runner — no test framework dependency
 
-Production bundle: 128 KB gzipped.
+Production bundle: 147 KB gzipped.
 
 ## Running it
 

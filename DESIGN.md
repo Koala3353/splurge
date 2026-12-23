@@ -35,43 +35,62 @@ So dark is designed first as *ink on carbon*, and light second as *ink on paper*
 
 ## Color
 
-One gray family: **warm**. Every neutral carries a trace of yellow-red. No cool grays anywhere. All accents sit below 80% saturation.
-
-### Light — "paper"
-
-| Token | Value | Job |
-|---|---|---|
-| `--paper` | `#F6F3EC` | base; thermal-paper warm white. Never `#FFFFFF` |
-| `--paper-raised` | `#FCFAF5` | the bill sheet, lifted off the base |
-| `--paper-sunk` | `#EDE8DD` | inputs, pressed states, table headers |
-| `--ink` | `#1C1917` | primary text. Never `#000000` |
-| `--ink-2` | `#57534E` | secondary |
-| `--ink-3` | `#6F6961` | tertiary — **darkened from the old #8A8178 to clear 4.5:1 on paper** |
-| `--rule` | `#DDD6C9` | hairlines |
-| `--rule-strong` | `#C4BBAA` | section breaks, the fold |
-| `--stamp` | `#A32E25` | the one accent |
-| `--ledger` | `#3A6349` | settled |
+One gray family, and it is **cool**. The neutrals used to carry a trace of yellow-red; they no longer do, because the scheme below leans on amber and red to mean something and a warm charcoal made both of them read as part of the background.
 
 ### Dark — "carbon"
 
+The primary scene: a restaurant table, at night, a phone held one-handed while four people watch.
+
 | Token | Value | Job |
 |---|---|---|
-| `--paper` | `#141310` | base; warm charcoal |
-| `--paper-raised` | `#1D1B16` | the sheet |
-| `--paper-sunk` | `#0E0D0B` | inputs, wells |
-| `--ink` | `#EDE8DD` | primary |
-| `--ink-2` | `#B5AEA2` | secondary |
-| `--ink-3` | `#8E8778` | tertiary — **clears 4.5:1 on `--paper`** |
-| `--rule` | `#332F28` | hairlines |
-| `--rule-strong` | `#4A443A` | section breaks |
-| `--stamp` | `#E0695C` | the accent, brightened for carbon |
-| `--ledger` | `#7FA98B` | settled |
+| `--paper` | `#0C1113` | base; cool carbon |
+| `--paper-raised` | `#10171A` | the sheet |
+| `--paper-sunk` | `#080C0E` | inputs, wells |
+| `--ink` | `#E8E6DF` | primary |
+| `--ink-2` | `#AEB7B7` | secondary |
+| `--ink-3` | `#8E9A9A` | tertiary — clears 4.5:1 on `--paper` |
+| `--rule` | `#1A2325` | hairlines |
+| `--rule-strong` | `#2E3A3D` | section breaks |
+| `--warn` | `#E0A93C` | owed over a week |
+| `--stamp` | `#E0685C` | owed over a fortnight |
+| `--ledger` | `#5FB98C` | settled |
+
+### Light — "paper"
+
+The morning-after scene: settling up at a desk. Its own decisions, not a tinted inversion — the carbon amber and green both fail AA on a light ground, so paper has its own three.
+
+| Token | Value | Job |
+|---|---|---|
+| `--paper` | `#F2EEE3` | base; thermal-paper warm white. Never `#FFFFFF` |
+| `--paper-raised` | `#FBF9F3` | the bill sheet, lifted off the base |
+| `--paper-sunk` | `#E7E1D2` | inputs, pressed states |
+| `--ink` | `#16181A` | primary text. Never `#000000` |
+| `--ink-2` | `#4A4D4E` | secondary |
+| `--ink-3` | `#5C5F60` | tertiary — clears 4.5:1 on all three surfaces |
+| `--rule` | `#DFD9CB` | hairlines |
+| `--rule-strong` | `#C8C2B4` | section breaks, the fold |
+| `--warn` | `#8A6212` | owed over a week |
+| `--stamp` | `#B03A48` | owed over a fortnight |
+| `--ledger` | `#216044` | settled — dark enough to survive the stamp's 85% opacity |
 
 ### The two color rules
 
-**Rule 1 — one accent, and it is a stamp.** `--stamp` is the only chromatic accent in the interface. It marks *money you are owed* and *the stamp mark itself*, and nothing else. It is never chrome: not nav, not focus, not brand furniture, not a decorative underline.
+**Rule 1 — colour is time, not money.**
 
-**Rule 2 — money is ink until it has a state.** An amount is `--ink` by default. It turns `--stamp` when owed to you and `--ledger` when settled. No other element may use either color. (The previous system's rule — "indigo is chrome and never touches money" — is inverted here: color *only* touches money.)
+An amount is **ink**, at every size. The only thing in the interface that earns a hue is *how long someone has had your money*, because that is the only thing on these screens you can act on. You cannot do anything about an amount being large.
+
+| Age | Token | Means |
+|---|---|---|
+| under a week | — | no colour at all |
+| 7 days and over | `--age-warn` | worth a nudge |
+| 14 days and over | `--age-late` | chase it today |
+| settled | `--age-settled` | money in, and done |
+
+Most rows therefore carry no colour, which is exactly what makes the two that do stand out. The bands live in `src/utils/age.js`, tested, so three components cannot disagree about when a week starts.
+
+This replaces the previous rule, which was *"`--stamp` marks money you are owed"*. Under it ₱20 and ₱20,000 were the same red and the colour told you nothing — it marked the category, not anything you could decide about.
+
+**Rule 2 — colour never carries a fact alone.** The number of days is always written beside the dot, and every list that uses the ramp is sorted oldest-first regardless. Someone who cannot distinguish amber from red loses an accent, never the order and never the information.
 
 Chrome is ink and rules. That is the whole palette for every control, nav item and surface.
 
@@ -89,12 +108,15 @@ In carbon both drop to near-black warm (`rgba(0,0,0,.5)`) and lean on `--rule` f
 
 ## Type
 
-Two faces, already loaded, no new dependency.
+Three faces, self-hosted, latin and latin-ext subsets each.
 
-- **Geist** — interface: names, labels, buttons, body.
-- **Geist Mono** — every number, every amount, every quantity, every machine-printed field, the wordmark. Always `font-variant-numeric: tabular-nums`.
+- **Instrument Serif** — the balance on Home, and every page's `h1`. Engraved and high-contrast, the way an amount is set on a banknote. The italic is the wordmark and nothing else.
+- **Instrument Sans** — interface: names, labels, buttons, body.
+- **IBM Plex Mono** — every number, every amount, every quantity, every machine-printed field. Always `font-variant-numeric: tabular-nums`.
 
-A fully-mono interface would be costume. Mono is reserved for what a receipt printer would actually have printed.
+A fully-mono interface would be costume, and a serif subheading every forty pixels is a magazine. Mono is reserved for what a receipt printer would have printed; the serif appears twice per screen at most.
+
+**Both subsets are required, not an optimisation.** The peso sign is `U+20B1`, which lives in `latin-ext`. Shipping `latin` alone looks correct in every mockup and then sets every ₱ in the app from the fallback face — a Georgia peso butted against an Instrument Serif digit, overlapping, at 66px on the balance. A currency app cannot subset out its own currency.
 
 ### Scale — fixed rem, ratio ≈1.2
 
@@ -108,9 +130,10 @@ Replaces 28 ad-hoc sizes with seven steps. **The floor is 13px, not 11px** — t
 | `--text-md` | 20 | row totals, person names |
 | `--text-lg` | 24 | section headings |
 | `--text-xl` | 32 | bill total |
-| `--text-display` | 44 | the balance figure on Home |
+| `--text-display` | 44 | bill totals, page heroes |
+| `--text-hero` | 66 | the balance figure on Home, and nothing else |
 
-Tracking: `-0.02em` at `--text-xl` and above; `+0.08em` on mono micro-labels (receipts print loose); `0` elsewhere. Weights: 400 / 500 / 600 only — no 700, which reads as shouting on paper.
+Tracking: `-0.02em` at `--text-xl` and above; `+0.14em` on mono micro-labels (receipts print loose); `0` elsewhere. Weights: 400 / 500 / 600 only — no 700, which reads as shouting on paper.
 
 ---
 

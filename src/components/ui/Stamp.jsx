@@ -5,7 +5,7 @@
  *   <Stamp status="partial" />         → PARTIAL, in --ink-3
  *
  * Owed is deliberately not stampable: an unpaid debt is the default state of
- * this app and needs no label, only the amount in --stamp.
+ * this app and needs no label, only the amount beside it.
  *
  * `land` plays the one authored delight moment in the product — the stamp
  * drops from 1.18 with a rotation overshoot as a balance closes. Pass it only

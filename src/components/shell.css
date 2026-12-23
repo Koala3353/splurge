@@ -109,12 +109,15 @@
     margin-block-end: var(--space-5);
   }
 
+  /* The wordmark, and the only italic anywhere in the product. It was mono
+     caps, which made it one more micro-label in a screen already full of
+     them; the serif italic is the one place the app signs its name. */
   .masthead__mark {
-    font-family: var(--font-mono);
-    font-size: var(--text-md);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--track-loose);
-    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-regular);
+    font-style: italic;
+    letter-spacing: 0.01em;
   }
 
   /* A square control for a 20px glyph. The mark stays small; the target is
@@ -323,7 +326,6 @@
   }
 
   .balance__figure {
-    display: block;
     margin-block: var(--space-2) var(--space-1);
   }
 
@@ -332,9 +334,138 @@
     font-size: var(--text-sm);
   }
 
-  .balance__cta,
   .section__more {
     margin-block-start: var(--space-4);
+  }
+
+  /* ---- the chase list ----------------------------------------------
+   * Two lines per person: what they owe, then how long they have owed it
+   * and the button that chases them. Remind lives on the row because
+   * chasing someone used to be four taps from opening the app.
+   * ------------------------------------------------------------------ */
+  .chase {
+    padding-block: var(--space-3);
+  }
+
+  .chase-list > li + li .chase {
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .chase__head {
+    display: flex;
+    align-items: baseline;
+    font-size: var(--text-base);
+  }
+
+  .chase__name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chase__figure {
+    flex: 0 0 auto;
+    font-size: var(--text-base);
+  }
+
+  .chase__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  /* The age, and the only coloured thing on the row. Never colour alone:
+     the dot sits beside the number of days, and the list is ordered
+     oldest-first whether or not the hue is perceivable. */
+  .age {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-2);
+    overflow: hidden;
+    color: var(--age-calm);
+    font-size: var(--text-micro);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .age--warn {
+    color: var(--age-warn);
+  }
+
+  .age--late {
+    color: var(--age-late);
+  }
+
+  .age__dot {
+    flex: 0 0 auto;
+    width: var(--age-dot);
+    height: var(--age-dot);
+    border-radius: var(--radius-avatar);
+    background: currentcolor;
+  }
+
+  .age__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .age__note {
+    color: var(--ink-3);
+  }
+
+  /* A real control, not a text link: 34px of height with the row's own
+     padding carrying it past the 44px tap floor. The border takes the age
+     colour so the urgent rows read as urgent at a glance, and the label
+     stays the same word on every row — the colour is the only difference,
+     because the action is identical. */
+  .chase__remind {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding-inline: var(--space-3);
+    border: var(--hairline) solid var(--rule-strong);
+    border-radius: var(--radius-press);
+    background: none;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: var(--text-micro);
+    transition:
+      color var(--dur-state) var(--ease-out),
+      border-color var(--dur-state) var(--ease-out),
+      background-color var(--dur-state) var(--ease-out);
+  }
+
+  /* Full strength, not a tint. These shipped at 45% — the softer look the
+     mockup drew — and measured 1.84:1 against the page, well under the 3:1 a
+     control's edge is held to. An edge nobody can see does not say "button",
+     which is the entire job of this border. */
+  .chase__remind--warn {
+    border-color: var(--age-warn);
+    color: var(--age-warn);
+    font-weight: var(--weight-medium);
+  }
+
+  .chase__remind--late {
+    border-color: var(--age-late);
+    color: var(--age-late);
+    font-weight: var(--weight-medium);
+  }
+
+  .chase__remind:hover {
+    background: var(--paper-raised);
+  }
+
+  /* Start a split. Below the chase list rather than inside the balance
+     block: the list is why you opened the app at home, this is why you
+     opened it at a table, and three rows is a bounded distance. */
+  .home__cta {
+    margin-block-start: var(--space-6);
   }
 
   /* ---- search ------------------------------------------------------- */

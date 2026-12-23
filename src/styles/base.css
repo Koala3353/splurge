@@ -7,25 +7,125 @@
  * cache opaque cross-origin responses, so that cost was paid on every cold
  * start and the app fell back to system faces offline.
  *
- * Both families are VARIABLE fonts, so one file covers every weight we use —
- * 56KB total for the pair, against 200KB if each weight were a static file.
- * `swap` keeps text visible while they load; the metrics are close enough to
- * the system stack that the swap does not move the layout.
+ * Three families, because they do three different jobs:
+ *
+ *   Instrument Serif  the one figure that matters, and page titles. Engraved
+ *                     and high-contrast, the way an amount is set on a note.
+ *                     The italic is the wordmark alone.
+ *   Instrument Sans   everything you read and press. Variable, 400-700.
+ *   IBM Plex Mono     every figure in a column, and the micro-labels.
+ *                     Warmer and narrower than Geist Mono was, which is what
+ *                     makes a column of pesos read as a printed receipt.
+ *
+ * Each family ships TWO subsets, and the second one is not optional here.
+ * The peso sign is U+20B1, which Google puts in `latin-ext` and not in
+ * `latin`. Shipping latin alone looked fine in every mockup and then set
+ * every ₱ in the app from the fallback face: a Georgia peso butted against
+ * an Instrument Serif digit, overlapping, at 66px on the balance. A currency
+ * app cannot subset out its own currency. The unicode-range on each pair is
+ * what keeps that from costing a download nobody needs.
+ *
+ * 133KB for all ten files against 51KB for the two Geist variable fonts they
+ * replace. `swap` keeps text visible while they load.
  */
 @font-face {
-  font-family: 'Geist';
-  src: url('/fonts/geist-var.woff2') format('woff2-variations');
-  font-weight: 400 700;
+  /* latin */
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/geist-mono-var.woff2') format('woff2-variations');
-  font-weight: 400 600;
+  /* latin-ext — carries ₱ */
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-ext.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  /* latin */
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  /* latin-ext — carries ₱ */
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-italic-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  /* latin */
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans-var.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  /* latin-ext — carries ₱ */
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans-var-ext.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  /* latin */
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/plex-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  /* latin-ext — carries ₱ */
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/plex-mono-400-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  /* latin */
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/plex-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  /* latin-ext — carries ₱ */
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/plex-mono-500-ext.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Base — the document itself. Element selectors only; no class may live here. */
@@ -111,9 +211,16 @@
     text-wrap: balance;
   }
 
+  /* A page's own title is set in the display serif — the same face as the
+     balance on Home, two sizes down. It is the one thing on a screen that
+     names where you are, so it gets the voice rather than one more weight of
+     the interface sans. h2 and below stay in the UI face: a serif subheading
+     every forty pixels is a magazine, not a tool. */
   h1 {
+    font-family: var(--font-display);
     font-size: var(--text-xl);
-    letter-spacing: var(--track-tight);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.01em;
   }
 
   h2 {
