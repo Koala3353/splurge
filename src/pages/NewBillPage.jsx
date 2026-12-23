@@ -203,8 +203,10 @@ export default function NewBillPage() {
   /* ---------------------------------------------------------------- math */
   // Two passes: the items alone fix the subtotal a percentage tip is a
   // percentage OF, and the full pass then splits items, fees and that tip.
-  // The list always carries one blank line at the end, the way a form that
-  // grows does; it is not part of the bill until it says something.
+  // A line you added and never filled in is not part of the bill. The list no
+  // longer grows a blank one on its own, but Enter at the bottom and a stray
+  // tap on "Add a line" can still leave one behind, and it should not be
+  // saved or counted.
   const realItems = useMemo(
     () => items.filter((it) => !isBlankLine(it)),
     [items],
@@ -349,25 +351,23 @@ export default function NewBillPage() {
     }
   };
 
-  // Naming the last line opens the next one, so six lines cost six entries
-  // rather than six entries and five taps on "Add a line".
-  const setItemField = (id, field, value) => setItems((prev) => {
-    const next = prev.map((it) => (it.id === id ? { ...it, [field]: value } : it));
-    const last = next[next.length - 1];
-    const started = last && !isBlankLine(last);
-    return last?.id === id && started ? [...next, newLine(selected)] : next;
-  });
+  // Typing changes the line you are typing in. Nothing else.
+  //
+  // This used to open a fresh line the moment you named the bottom one, to
+  // save a tap per item. It cost more than it saved: a row you did not ask
+  // for appeared under your thumb mid-word, every time, and the list was
+  // never the length you had made it. Reported twice as lines being added on
+  // their own. Lines are added by the button that says it adds lines, and by
+  // Enter, which is a thing you pressed on purpose.
+  const setItemField = (id, field, value) => setItems(
+    (prev) => prev.map((it) => (it.id === id ? { ...it, [field]: value } : it)),
+  );
 
-  // "Add a line" means "give me somewhere to type", not "append a row".
-  //
-  // The list already keeps a blank line at the end, so appending every time
-  // turned one tap into two lines: the blank the button added, and the blank
-  // that naming the bottom one grew underneath it — leaving a stray empty row
-  // stranded in the middle of the bill. If the last line is still blank, the
-  // button now puts the cursor in it instead of making a second one.
-  //
-  // Focusing is the other half. Tapping the button used to do nothing you
-  // could see or type into; you had to find the new field and tap again.
+  // "Add a line" means "give me somewhere to type", not "append a row": if
+  // the last line is still blank it puts the cursor there rather than making
+  // a second empty one. Focusing is the other half — tapping the button used
+  // to do nothing you could see or type into, so you had to find the new
+  // field and tap it yourself.
   const pendingFocus = useRef(null);
 
   // useLayoutEffect, not useEffect: it runs inside the tap's own call stack, so
@@ -388,6 +388,20 @@ export default function NewBillPage() {
     const line = newLine(selected);
     pendingFocus.current = line.id;
     setItems((prev) => [...prev, line]);
+  };
+
+  // Enter is the keyboard's way down the list: the next line if there is one,
+  // a new line if you are already at the bottom. The growth that used to
+  // happen on its own happens here instead, where you asked for it.
+  const lineEnter = (id) => {
+    const i = items.findIndex((it) => it.id === id);
+    if (i === -1) return;
+    const next = items[i + 1];
+    if (next) {
+      document.getElementById(`${next.id}-name`)?.focus();
+      return;
+    }
+    addItem();
   };
 
   const toggleItemPerson = (itemId, personId) => setItems((prev) => prev.map((it) => {
@@ -632,6 +646,7 @@ export default function NewBillPage() {
               onItemField={setItemField}
               onRemoveItem={(id) => setItems((prev) => prev.filter((it) => it.id !== id))}
               onAddItem={addItem}
+              onLineEnter={lineEnter}
               onToggle={toggleItemPerson}
               onEveryone={everyoneOnItem}
               onCopyAssignment={copyAssignment}

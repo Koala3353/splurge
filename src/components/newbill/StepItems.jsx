@@ -38,12 +38,21 @@ export default function StepItems({
   onItemField,
   onRemoveItem,
   onAddItem,
+  onLineEnter,
   onToggle,
   onEveryone,
   onCopyAssignment,
   onPersonColumn,
 }) {
   const listId = useId();
+
+  // Enter walks down the list instead of doing nothing. These inputs sit in
+  // no form, so the key was dead; the list used to grow by itself instead.
+  const onEnter = (id) => (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    onLineEnter(id);
+  };
 
   if (scanning) {
     return (
@@ -153,6 +162,7 @@ export default function StepItems({
                     placeholder="Sisig"
                     autoComplete="off"
                     onChange={(e) => onItemField(item.id, 'name', e.target.value)}
+                    onKeyDown={onEnter(item.id)}
                   />
                   <div className="line__money">
                     <span className="line__peso" aria-hidden="true">{PESO}</span>
@@ -169,6 +179,7 @@ export default function StepItems({
                       value={item.price || ''}
                       placeholder="0"
                       onChange={(e) => onItemField(item.id, 'price', parseFloat(e.target.value) || 0)}
+                      onKeyDown={onEnter(item.id)}
                     />
                   </div>
                   <button
