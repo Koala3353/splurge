@@ -390,18 +390,20 @@ export default function NewBillPage() {
     setItems((prev) => [...prev, line]);
   };
 
-  // Enter is the keyboard's way down the list: the next line if there is one,
-  // a new line if you are already at the bottom. The growth that used to
-  // happen on its own happens here instead, where you asked for it.
+  // Enter walks down the list, and that is all it does.
+  //
+  // It deliberately does not make a line at the bottom. On a phone the return
+  // key means "I am done, put the keyboard away" far more often than it means
+  // "another row please" — and the number pad on the price field puts one
+  // right under your thumb. Creating a line from it would manufacture the
+  // exact surprise this screen just stopped doing. At the end of the list
+  // Enter closes the keyboard; the button is the only thing that adds lines.
   const lineEnter = (id) => {
     const i = items.findIndex((it) => it.id === id);
     if (i === -1) return;
     const next = items[i + 1];
-    if (next) {
-      document.getElementById(`${next.id}-name`)?.focus();
-      return;
-    }
-    addItem();
+    if (next) document.getElementById(`${next.id}-name`)?.focus();
+    else document.activeElement?.blur();
   };
 
   const toggleItemPerson = (itemId, personId) => setItems((prev) => prev.map((it) => {
