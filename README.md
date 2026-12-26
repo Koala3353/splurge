@@ -11,9 +11,11 @@ Everything lives on your device. No account, no backend, no server that can see 
 |  |  |
 |---|---|
 | ![Home, dark](docs/screenshots/home-dark.jpg) | ![Splitting the lines](docs/screenshots/newbill-dark.jpg) |
-| **What you are owed.** Figures are monospaced and right-aligned, dotted leaders bind each split to its total, and money received but not yet applied is surfaced rather than silently absorbed. | **Splitting the lines.** Repeating a bill brings last time's lines, prices and assignments back. Each line carries a strip of initial toggles you can drag across; the running total follows along. |
+| **Who to chase, oldest first.** The only colour in the app is time: nothing under a week, amber past a week, red past a fortnight. Most rows carry none, which is what makes the two that do stand out — and `Remind` sits on the row, so chasing someone is one tap from opening the app. | **Splitting the lines.** Each line carries a strip of name toggles you can drag across — the sisig is Marco and Rafael's, the beers are Rafael's alone — with a one-tap "same as the line above" and a running total that follows along. |
 | ![People, light](docs/screenshots/people-light.jpg) | ![Statement, light](docs/screenshots/stats-light.jpg) |
-| **Who owes you.** Sorted by balance, settled friends dropping to the bottom under a stamp. Note ₱1,272.55 and ₱23.40 — shares are allocated in whole centavos, so the parts always sum to the whole. | **The statement.** Not a dashboard: a printed statement. Ruled rows, a monthly ledger, and plain-CSS charts that answer to hover, tap and keyboard. |
+| **The same order, in daylight.** People sorts by age too, because Home's list links here and two orderings of one set of people is a list you cannot trust. Paying over your share leaves credit against the next split rather than vanishing — Bea is ₱49.91 ahead. | **The statement.** Not a dashboard: a printed statement. Ruled rows, a monthly ledger, and plain-CSS charts that answer to hover, tap and keyboard. |
+
+<sub>Screenshots are generated, not captured by hand — `npm run screenshots` drives headless Chrome over the DevTools Protocol and rewrites all four. They went two redesigns stale when they were manual, because nothing fails when the app stops looking like its own README.</sub>
 
 ---
 
@@ -21,13 +23,13 @@ Everything lives on your device. No account, no backend, no server that can see 
 
 **Split a bill**
 - **Scan the receipt** — Tesseract.js OCR pulls out line items and prices, correcting for angle, shadow and uneven lighting first. It recovers about 57% of line items on real receipt photographs, so it is an assist, not an oracle — the interface is built so correcting it is expected and cheap.
-- **Assign line by line** — a strip of initial toggles per line that you can drag across, a one-tap "same as the line above", and a chip that puts someone on every line at once. A 6-item, 4-person dinner is **21 taps**; assignment itself is 2.
+- **Assign line by line** — a strip of name toggles per line that you can drag across, a one-tap "same as the line above", and a chip that puts someone on every line at once. A 6-item, 4-person dinner is **21 taps**; assignment itself is 2.
 - **Or don't** — "Split one amount evenly" is a 5-tap route on step one, for when nobody wants an itemised anything.
 - **Tip and fees** — tip as a percentage of the subtotal with presets; fees, service charges and discounts allocated proportionally to each person's share.
 - **The money always adds up.** Shares are allocated in integer centavos by largest remainder, so ₱10 split three ways is ₱3.34 / ₱3.33 / ₱3.33 — never three ₱3.33s under a ₱10.00 headline. A property test over 400 generated assignments asserts `Σ dues === total`, exactly.
 
 **Get paid back**
-- **People and balances** — who owes you, sorted by balance, settled friends dropping to the bottom with a `SETTLED` stamp. Record full, half or custom payments; undo any of them.
+- **People and balances** — who owes you, oldest debt first, settled friends dropping to the bottom with a `SETTLED` stamp. Record full, half or custom payments; undo any of them.
 - **Send a reminder** — a message that reads like you wrote it, straight into WhatsApp, Messenger or SMS via the native share sheet. One person at a time, or everyone at once.
 - **Know when you last asked.** The app records a nudge only when it actually sends, so "Reminded 9 days ago" is true. Nobody double-chases a friend by accident.
 - **Share the split as a receipt image** — a PNG that looks like printed paper, built for posting into the group chat. First names only; your payment number stays off unless you turn it on for that send.
@@ -60,10 +62,10 @@ The interface is **receipt paper**: a bill splitter that looks like a bill. A na
 
 Two rules carry it:
 
-- **One accent, and it is a stamp.** `--stamp` marks money you are owed and the stamp mark itself. Nothing else. Chrome is ink and rules.
-- **Money is ink until it has a state.** An amount is `--ink` by default, turns `--stamp` when owed and `--ledger` when settled. No other element may use either colour.
+- **Colour is time, not money.** An amount is `--ink` at every size. The only thing that earns a hue is how long someone has had your money: unmarked under a week, `--warn` past a week, `--stamp` past a fortnight, `--ledger` once settled. You can't do anything about a number being large, so colouring it told you nothing — the previous rule made ₱20 and ₱20,000 the same red.
+- **Colour never carries a fact alone.** The number of days is written beside every dot, and the lists sort oldest-first whether or not the hue registers. Someone who can't tell amber from red loses an accent, never the order and never the information.
 
-Dark is designed first — the app opens at a restaurant table at night — and light is the settling-up-at-a-desk scene. Neither is a tinted inversion of the other.
+Dark is designed first — the app opens at a restaurant table at night — and light is the settling-up-at-a-desk scene. Neither is a tinted inversion of the other: the carbon amber and green both fail AA on paper, so light has its own three.
 
 Tokens are declared in three layers across `src/styles/`, inside an explicit `@layer tokens, base, components, utilities` cascade. That ordering is load-bearing rather than tidy: an earlier version's accessibility adaptations targeted bare `:root` while its light-theme layers were more specific, so **every light-mode adaptation was silently dead**. Layers make that class of bug impossible. The stylesheet ships zero `!important`.
 
@@ -135,6 +137,14 @@ npm test && npm run lint && node scripts/check-contrast.mjs
 ```
 
 The contrast script composites the real layers and measures every shipping foreground/background pair against WCAG AA in both themes. It exists because a retheme once shipped white-on-emerald CTAs at 2.28:1 — and then nothing ran it, while the stylesheet shipped a hardcoded `color: white` on danger buttons at 2.69:1 that the script could not see, because it measured a token no component used. It now checks the values components actually use.
+
+Regenerating the README's screenshots needs nothing installed — it drives
+whatever Chrome or Chromium is already on the machine over the DevTools
+Protocol, using Node's built-in `WebSocket`:
+
+```bash
+npm run screenshots
+```
 
 Scoring the receipt parser needs the corpus fetched first, and a native canvas
 for the pipeline to draw on under Node. That canvas is deliberately **not** a

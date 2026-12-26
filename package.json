@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test",
-    "ocr-eval": "node scripts/ocr-eval/run.mjs --limit 50"
+    "ocr-eval": "node scripts/ocr-eval/run.mjs --limit 50",
+    "screenshots": "npm run build && node scripts/screenshots.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.20.0",
